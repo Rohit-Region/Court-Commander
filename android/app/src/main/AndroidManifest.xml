@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-feature android:name="android.hardware.camera.any" android:required="true" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Android 17 drops Wi-Fi and hotspot traffic to apps without it: the scoreboard for other
+         phones, the Display tab and the laptop link all need it. -->
+    <uses-permission android:name="android.permission.ACCESS_LOCAL_NETWORK" />
+    <!-- Tells the phone's Wi-Fi address apart from its hotspot address on the Score tab. -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Keeps the scoreboard server answering other phones while the app is in the background. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+
+    <!-- Plain HTTP: the working prototype talks to a laptop on the phone's own hotspot.
+         Calls move onto the phone in milestone M3, and this goes with it. -->
+    <application
+        android:label="@string/app_name"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:usesCleartextTraffic="true"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+        <!-- Lets a connected computer sample the release build, the one used on court, to find what
+             slows it; nothing on the phone itself can use it. -->
+        <profileable android:shell="true" />
+        <!-- Any way round: the court maths works in the sensor's own pixels, so portrait and landscape
+             both work. Play locks the turn once the court is saved, since turning the phone then
+             would move every line in the picture. -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:screenOrientation="fullSensor"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <service
+            android:name=".ScoreService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Serves the live match score to other phones on the same Wi-Fi or hotspot" />
+        </service>
+    </application>
+</manifest>

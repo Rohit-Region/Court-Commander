@@ -1,0 +1,942 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}</style>
+<title>Court Commander · Prime Time</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#04060b;--ink:#f2f7ff;--mute:#a3b4cc;--dim:#6f819b;--cy:#1fe0ff;--cyd:#0b8fb3;--warm:#ffb627;--in:#3ff0b2;--out:#ff4a64;--close:#ffb627;--vink:#05090f;--panel:rgba(8,14,26,.9);--hair:rgba(31,224,255,.5);
+--fd:'Barlow Condensed','Arial Narrow',sans-serif;--ft:'Inter',system-ui,-apple-system,sans-serif;--spring:cubic-bezier(.2,1.35,.4,1);--cam:cubic-bezier(.65,0,.25,1)}
+*{box-sizing:border-box}
+html{background:#04060b}
+body{background:radial-gradient(1100px 520px at 50% -8%,#0c2236 0,rgba(4,6,11,0) 70%),radial-gradient(700px 400px at 90% 110%,rgba(255,182,39,.08),rgba(4,6,11,0) 70%),#04060b;color:var(--ink);font-family:var(--ft);min-height:100vh;padding-block:12px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;max-width:1100px;margin:0 auto 12px}
+.brand{display:flex;align-items:baseline;gap:10px;flex:1 1 300px;min-width:0}
+.brand b{white-space:nowrap;font:800 italic 24px/1 var(--fd);letter-spacing:.04em;text-transform:uppercase;color:#fff;padding:4px 14px 4px 10px;background:linear-gradient(90deg,#0b8fb3,#1fe0ff);color:#021018;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.brand span{color:var(--mute);font-size:13px;line-height:1.3}
+.ctl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.seg2{display:flex;border:1px solid #23344c;border-radius:4px;overflow:hidden}
+.seg2 button{background:#0a111d;border:0;padding:0 12px;min-height:36px;font:600 13px var(--ft);color:var(--mute)}
+.seg2 button[aria-pressed=true]{background:#1fe0ff;color:#021018}
+.tb{background:#0a111d;border:1px solid #23344c;border-radius:4px;padding:0 12px;min-height:36px;font:600 13px var(--ft);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.tb:hover{border-color:var(--cy)}
+.stage{display:flex;justify-content:center}
+.wrap{position:relative}
+.phone{position:absolute;left:10px;top:10px;transform-origin:0 0;border-radius:40px;overflow:hidden;background:#000;box-shadow:0 0 0 9px #0a0e15,0 0 0 10px #263750,0 40px 90px rgba(0,0,0,.7),0 0 120px rgba(31,224,255,.08)}
+.phone.port{width:390px;height:844px}.phone.land{width:844px;height:390px}
+.scr{position:absolute;inset:0;overflow:hidden;background:#04060b;font-family:var(--ft);user-select:none;-webkit-user-select:none}
+
+/* ---------- 3D scene ---------- */
+.scene{position:absolute;inset:0;overflow:hidden;perspective:1000px;perspective-origin:50% 40%;background:radial-gradient(120% 70% at 50% 0%,#14263b 0,#070b13 55%,#020307 100%)}
+.hall{position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 2px,transparent 2px 64px),linear-gradient(180deg,#0b1626 0,#04060b 46%);opacity:.9}
+.beams{position:absolute;inset:-20% -10% 40%;pointer-events:none;background:conic-gradient(from 168deg at 30% 0%,transparent 0deg,rgba(160,225,255,.07) 6deg,transparent 14deg),conic-gradient(from 184deg at 72% 0%,transparent 0deg,rgba(160,225,255,.06) 7deg,transparent 15deg);filter:blur(6px)}
+.plane{position:absolute;left:50%;top:50%;width:420px;height:800px;margin:-400px 0 0 -210px;transform-style:preserve-3d;transform-origin:50% 50%;will-change:transform}
+.floor{position:absolute;left:-220px;top:-220px;width:860px;height:1240px;background:radial-gradient(closest-side,rgba(4,6,11,0) 48%,#04060b 100%),repeating-linear-gradient(90deg,#3d2412 0 21px,#2a180b 21px 22px,#48301a 22px 43px,#2a180b 43px 44px),linear-gradient(#4a2d16,#2b1a0c);transform:translateZ(-1px)}
+.floor::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 1px,transparent 1px 160px),radial-gradient(closest-side,rgba(255,220,170,.10),transparent)}
+.csvg,.arcsvg{position:absolute;left:0;top:0;width:420px;height:800px;overflow:visible}
+.arcsvg{transform:translateZ(1px);pointer-events:none}
+#arc,#arcG{fill:none;stroke-linecap:round}
+#arc{stroke:#e9fdff;stroke-width:3}
+#arcG{stroke:var(--cy);stroke-width:10;opacity:.75;filter:url(#blur6)}
+#fov{opacity:0;transition:opacity .6s}
+.m-ob3 #fov{opacity:1}
+.net{position:absolute;left:38px;top:322px;width:344px;height:78px;transform-origin:50% 100%;transform:rotateX(-90deg);background:linear-gradient(#f4f7fb 0 4px,transparent 4px),repeating-linear-gradient(90deg,rgba(220,235,255,.28) 0 1px,transparent 1px 7px),repeating-linear-gradient(0deg,rgba(220,235,255,.22) 0 1px,transparent 1px 7px);background-color:rgba(0,0,0,.18);height:50px;top:350px}
+.net::before,.net::after{content:"";position:absolute;bottom:0;width:4px;height:78px;background:linear-gradient(#e8eef6,#8a99ad)}
+.net::before{left:-4px}.net::after{right:-4px}
+.mk{position:absolute;width:2px;height:2px;margin:-1px}
+.shd{position:absolute;left:0;top:0;width:20px;height:12px;margin:-6px 0 0 -10px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.65),transparent);opacity:0}
+.sh{position:absolute;left:0;top:0;width:13px;height:13px;margin:-6.5px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff 0 45%,#c9f7ff 70%,#7fe9ff);box-shadow:0 0 10px 3px rgba(31,224,255,.9),0 0 26px 8px rgba(31,224,255,.35);opacity:0}
+.td{position:absolute;left:0;top:0;width:10px;height:10px;margin:-5px;border-radius:50%;background:#bff6ff;box-shadow:0 0 12px 4px rgba(31,224,255,.55);opacity:0}
+.mark{position:absolute;left:0;top:0;width:0;height:0;opacity:0;transition:opacity .3s}
+.mark.on{opacity:1}
+.mark i{position:absolute;border-radius:50%;left:0;top:0}
+.mark .cork{width:7px;height:7px;margin:-3.5px;background:#fff;box-shadow:0 0 8px #fff,0 0 16px var(--vc,var(--cy))}
+.mark .unc{width:16px;height:16px;margin:-8px;border:1.4px dashed var(--vc,var(--cy))}
+.imp{position:absolute;left:0;top:0;width:0;height:0}
+.imp i{position:absolute;left:0;top:0;width:60px;height:60px;margin:-30px;border-radius:50%;border:3px solid var(--vc,var(--cy));box-shadow:0 0 18px var(--vc,var(--cy)),inset 0 0 12px var(--vc,var(--cy));opacity:0}
+.imp.go i{animation:ring 1.1s cubic-bezier(.1,.7,.3,1) forwards}
+.imp.go i:nth-child(2){animation-delay:.18s}.imp.go i:nth-child(3){animation-delay:.36s}
+@keyframes ring{0%{transform:scale(.05);opacity:1}70%{opacity:.7}100%{transform:scale(1.4);opacity:0}}
+.tripod{position:absolute;left:190px;top:705px;width:40px;height:120px;transform-origin:50% 100%;transform:rotateX(-90deg);opacity:0;transition:opacity .5s}
+.m-ob3 .tripod{opacity:1}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(130% 90% at 50% 45%,transparent 50%,rgba(0,0,0,.7) 100%)}
+.dimmer{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(4,6,11,.72),rgba(4,6,11,.92));opacity:0;transition:opacity .5s}
+.m-dim .dimmer{opacity:1}
+.scan{position:absolute;left:0;right:0;height:160px;top:-160px;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(31,224,255,.14) 70%,rgba(200,250,255,.7) 98%,transparent);opacity:0}
+.scan.go{animation:scan 1.7s cubic-bezier(.5,0,.4,1) forwards}
+@keyframes scan{0%{top:-160px;opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
+
+/* ---------- HUD primitives ---------- */
+.hud{position:absolute;inset:0;pointer-events:none}
+.hud>*{pointer-events:auto}
+.hud .pe0{pointer-events:none}
+.ang{clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.angl{clip-path:polygon(14px 0,100% 0,100% 100%,0 100%)}
+.panel{background:linear-gradient(180deg,rgba(16,26,44,.94),rgba(6,10,20,.94));border-top:1px solid var(--hair);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.disp{font-family:var(--fd);text-transform:uppercase;letter-spacing:.02em}
+.tab{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 20px;border:0;font:700 20px/1 var(--fd);letter-spacing:.06em;text-transform:uppercase;transition:transform .12s,filter .2s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn svg{width:22px;height:22px}
+.pri{background:linear-gradient(180deg,#5cf0ff,#16c6ea);color:#021018;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);box-shadow:0 0 30px rgba(31,224,255,.3)}
+.pri:disabled{background:#1b2a3d;color:#7d8ea6;cursor:default}
+.sec{background:rgba(14,22,38,.92);color:var(--ink);border:1px solid #2b3d58;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.ico{min-width:52px;padding:0 14px}
+.kick{font:700 13px/1 var(--fd);letter-spacing:.24em;color:var(--cy);text-transform:uppercase}
+.rec{display:inline-flex;align-items:center;gap:7px;padding:6px 10px 6px 9px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.14);font:700 14px/1 var(--fd);letter-spacing:.14em;color:#fff}
+.rec i{width:9px;height:9px;border-radius:50%;background:#ff3448;box-shadow:0 0 10px #ff3448;animation:blink 1.2s steps(2,start) infinite}
+.rec.cy i{background:var(--cy);box-shadow:0 0 10px var(--cy)}
+@keyframes blink{50%{opacity:.2}}
+.vIN{--vc:var(--in)}.vOUT{--vc:var(--out)}.vCLOSE{--vc:var(--close)}
+
+/* score bug */
+.bug{position:absolute;left:12px;top:14px;display:grid;grid-template-columns:auto;min-width:208px;font-family:var(--fd);filter:drop-shadow(0 8px 20px rgba(0,0,0,.5))}
+.bug .hd{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,#16c6ea,#0b8fb3);color:#021018;font:800 12px/1 var(--fd);letter-spacing:.18em;padding:5px 10px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.bug .r{display:grid;grid-template-columns:14px 1fr 26px 44px;align-items:center;height:32px;background:rgba(7,12,22,.92);border-bottom:1px solid rgba(255,255,255,.08)}
+.bug .r:last-child{border:0}
+.bug .sv{width:7px;height:7px;border-radius:50%;margin-left:5px}
+.bug .sv.on{background:var(--warm);box-shadow:0 0 8px var(--warm)}
+.bug .nm{font:700 17px/1 var(--fd);letter-spacing:.06em;color:#fff;padding-left:2px}
+.bug .g{font:700 16px/32px var(--fd);text-align:center;color:var(--mute);background:rgba(255,255,255,.05)}
+.bug .p{font:800 24px/32px var(--fd);text-align:center;color:#021018;background:#eaf6ff}
+
+/* nav */
+.nav{position:absolute;left:0;right:0;bottom:0;height:70px;display:flex;align-items:stretch;background:linear-gradient(180deg,rgba(5,9,17,.7),#04070d);border-top:1px solid rgba(31,224,255,.22);padding:0 6px 6px}
+.nav button{flex:1;background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mute);font:700 12px/1 var(--fd);letter-spacing:.14em;text-transform:uppercase;position:relative;min-height:44px}
+.nav button svg{width:22px;height:22px}
+.nav button[aria-current=page]{color:#fff}
+.nav button[aria-current=page]::before{content:"";position:absolute;top:0;left:22%;right:22%;height:3px;background:var(--cy);box-shadow:0 0 12px var(--cy)}
+.nav button.sm{flex:0 0 56px}
+.nav button:active{transform:scale(.97)}
+
+/* onboarding */
+.ob{position:absolute;inset:0;display:flex;flex-direction:column;padding:22px 20px 26px}
+.obtop{display:flex;justify-content:space-between;align-items:center}
+.logo{display:flex;align-items:center;gap:8px;font:800 italic 18px/1 var(--fd);letter-spacing:.08em;text-transform:uppercase}
+.logo svg{width:24px;height:24px;color:var(--cy)}
+.obmid{flex:1;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;padding-bottom:18px}
+.hero h1{margin:8px 0 0;font:800 italic 64px/.9 var(--fd);text-transform:uppercase;letter-spacing:.01em;color:#fff}
+.hero h1 em{color:var(--cy);font-style:italic;text-shadow:0 0 30px rgba(31,224,255,.45)}
+.vchips{display:flex;gap:6px;flex-wrap:wrap}
+.vchip{font:800 18px/1 var(--fd);letter-spacing:.08em;padding:8px 14px 7px;color:var(--vink);background:var(--vc);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.obfoot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dots{display:flex;gap:6px}.dots i{width:22px;height:4px;background:#26364d}.dots i.on{background:var(--cy);box-shadow:0 0 8px var(--cy)}
+.obfoot .pri{flex:0 0 auto;min-width:170px}
+.l3s{display:flex;flex-direction:column}
+.l3s .a{align-self:flex-start;padding:7px 14px;background:linear-gradient(90deg,#16c6ea,#0b8fb3);color:#021018;font:800 13px/1 var(--fd);letter-spacing:.2em;text-transform:uppercase}
+.l3s .b{padding:12px 16px 14px;max-width:340px}
+.gauge{position:relative;width:240px;height:240px;margin:0 auto}
+.gauge svg{width:100%;height:100%;transform:rotate(135deg)}
+.gauge .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.gauge .num b{font:800 96px/.9 var(--fd);color:#fff}
+.gauge .num span{font:700 16px/1 var(--fd);letter-spacing:.3em;color:var(--cy)}
+#garc{transition:stroke-dashoffset 1.8s cubic-bezier(.3,0,.2,1)}
+.chk{display:grid;gap:8px;margin-top:6px}
+.chk div{display:flex;align-items:center;gap:10px;font:600 15px var(--ft);color:#dfe9f7;opacity:0;transform:translateX(-14px);transition:all .45s var(--spring)}
+.chk div.on{opacity:1;transform:none}
+.chk svg{width:20px;height:20px;color:var(--in)}
+.tier{position:absolute;right:18px;top:120px;transform:rotate(-8deg) scale(2.4);opacity:0;border:3px solid var(--in);color:var(--in);font:800 italic 30px/1 var(--fd);padding:6px 12px;letter-spacing:.06em;transition:all .45s var(--spring)}
+.tier small{display:block;font:700 12px/1.2 var(--fd);letter-spacing:.14em;color:#dfe9f7}
+.tier.on{opacity:1;transform:rotate(-8deg) scale(1)}
+.callout{position:absolute;display:flex;align-items:center;gap:8px;font:700 15px/1 var(--fd);letter-spacing:.1em;text-transform:uppercase;color:#fff;opacity:0;transform:translateY(8px);transition:all .5s var(--spring)}
+.callout b{font:800 26px/1 var(--fd);color:var(--cy)}
+.callout::before{content:"";width:18px;height:2px;background:var(--cy);box-shadow:0 0 6px var(--cy)}
+.callout.on{opacity:1;transform:none}
+
+/* setup */
+.hdl{position:absolute;left:0;top:0;width:52px;height:52px;margin:-26px;border:0;background:none;padding:0;touch-action:none;opacity:0;transform-origin:center}
+.hdl .rg{position:absolute;inset:12px;border:2px solid var(--cy);transform:rotate(45deg);box-shadow:0 0 14px rgba(31,224,255,.7);background:rgba(4,10,18,.6);transition:transform .35s var(--spring)}
+.hdl .n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:800 16px/1 var(--fd);color:#fff}
+.hdl.lock{opacity:1}
+.hdl.lock .rg{animation:snap .5s var(--spring)}
+@keyframes snap{0%{transform:rotate(45deg) scale(2.6);opacity:0}100%{transform:rotate(45deg) scale(1);opacity:1}}
+.hdl:active .rg{transform:rotate(45deg) scale(1.25)}
+.outline{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.outline polygon{fill:rgba(31,224,255,.08);stroke:var(--cy);stroke-width:2;filter:drop-shadow(0 0 6px rgba(31,224,255,.8))}
+.coach{position:absolute;left:0;right:56px;bottom:112px;display:flex;align-items:stretch;min-height:64px}
+.coach .ic{width:64px;display:flex;align-items:center;justify-content:center;background:var(--cy);color:#021018}
+.coach .ic svg{width:30px;height:30px}
+.coach .tx{flex:1;display:flex;flex-direction:column;justify-content:center;padding:8px 26px 8px 14px}
+.coach .tx small{font:700 12px/1 var(--fd);letter-spacing:.22em;color:var(--cy);text-transform:uppercase}
+.coach .tx b{font:800 30px/1.05 var(--fd);text-transform:uppercase;color:#fff}
+.coach.good .ic{background:var(--in)}
+.coach.good small{color:var(--in)}
+.coachin{animation:l3in .55s var(--spring) both}
+@keyframes l3in{from{transform:translateX(-105%)}to{transform:none}}
+.foot{position:absolute;left:16px;right:16px;bottom:24px;display:flex;gap:10px}
+.foot .pri{flex:1}
+.hint{position:absolute;left:0;right:0;bottom:88px;text-align:center;font:600 13px var(--ft);color:var(--mute)}
+
+/* live */
+.rec-r{position:absolute;right:12px;top:14px;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.rally{position:absolute;left:12px;right:12px;bottom:160px;display:flex;justify-content:center;gap:0}
+.rally>div{display:flex;flex-direction:column;align-items:center;padding:8px 18px 10px;background:rgba(6,10,20,.82);border-top:1px solid var(--hair)}
+.rally>div+div{border-left:1px solid rgba(255,255,255,.08)}
+.rally small{font:700 11px/1 var(--fd);letter-spacing:.24em;color:var(--mute)}
+.rally b{font:800 34px/1 var(--fd);color:#fff;margin-top:4px}
+.go{position:absolute;left:50%;bottom:86px;transform:translateX(-50%);min-width:230px;min-height:60px;font-size:24px}
+.go:active{transform:translateX(-50%) scale(.97)}
+.stop{background:linear-gradient(180deg,#ff6f84,#e5304d);color:#12000a;box-shadow:0 0 30px rgba(255,74,100,.35)}
+.spd{position:absolute;left:0;top:0;pointer-events:none;display:flex;align-items:stretch;transform:translate(-200px,-200px);transition:opacity .2s;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.spd b{font:800 22px/1 var(--fd);color:#021018;background:#eaf6ff;padding:4px 7px 3px}
+.spd span{font:700 11px/1 var(--fd);letter-spacing:.12em;color:#fff;background:#0b8fb3;padding:4px 6px;display:flex;flex-direction:column;justify-content:center}
+.spd.pop{animation:pop .35s var(--spring)}
+@keyframes pop{from{scale:.6}to{scale:1}}
+.calling{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(2,4,9,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+.calling.on{opacity:1}
+.calling b{font:800 italic 46px/1 var(--fd);letter-spacing:.14em;color:#fff}
+.calling .bar{width:200px;height:4px;background:#17263b;overflow:hidden}
+.calling .bar i{display:block;height:100%;width:40%;background:var(--cy);box-shadow:0 0 12px var(--cy);animation:sweep .9s linear infinite}
+@keyframes sweep{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.calling small{font:600 13px var(--ft);color:var(--mute)}
+
+/* the call */
+.rbug{position:absolute;left:12px;top:14px;display:flex;align-items:stretch;filter:drop-shadow(0 6px 16px rgba(0,0,0,.6))}
+.rbug .a{background:var(--cy);color:#021018;font:800 italic 18px/1 var(--fd);letter-spacing:.12em;padding:8px 18px 8px 12px;display:flex;align-items:center;gap:8px;clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.rbug .a svg{width:16px;height:16px}
+.rbug .b{background:rgba(6,10,20,.9);font:700 15px/1 var(--fd);letter-spacing:.14em;color:#fff;padding:8px 16px 8px 14px;margin-left:-6px;display:flex;align-items:center;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.chal .rbug .a{background:var(--warm)}
+.inset{position:absolute;right:12px;top:60px;width:250px;opacity:0;transform:translateY(-10px) scale(.9);transform-origin:top right;transition:all .55s var(--spring);filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+.inset.on{opacity:1;transform:none}
+.inset .h{display:flex;justify-content:space-between;background:linear-gradient(90deg,#16c6ea,#0b8fb3);color:#021018;font:800 11px/1 var(--fd);letter-spacing:.18em;padding:5px 8px}
+.inset svg{display:block;width:100%;height:auto;background:#06090f;border:1px solid rgba(31,224,255,.4);border-top:0}
+.cu text{font:700 11px var(--fd);letter-spacing:.08em;fill:#dfe9f7}
+.cu .dm{stroke:#fff;stroke-width:1.2;fill:none}
+.cu .dt{font:800 16px var(--fd);fill:#fff;stroke:#06101c;stroke-width:3px;paint-order:stroke}
+.l3{position:absolute;left:0;right:12px;bottom:104px;display:grid;grid-template-columns:auto 1fr;filter:drop-shadow(0 12px 28px rgba(0,0,0,.6));transform:translateX(-106%);transition:transform .6s var(--spring)}
+.l3.on{transform:none}
+.l3 .vb{grid-row:1/3;display:flex;align-items:center;justify-content:center;background:var(--vc);color:var(--vink);font:800 italic 58px/1 var(--fd);letter-spacing:.02em;padding:0 22px 0 18px;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%);position:relative;overflow:hidden;min-width:124px}
+.l3 .vb.sm{font-size:36px;line-height:.9;text-align:center}
+.l3 .vb::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%)}
+.l3.on .vb::after{animation:sheen 1s .45s ease-out forwards}
+@keyframes sheen{to{transform:translateX(120%)}}
+.l3 .t1{display:flex;justify-content:space-between;align-items:center;gap:8px;white-space:nowrap;margin-left:-8px;padding:7px 12px 6px 18px;background:rgba(6,10,20,.94);border-top:2px solid var(--vc);font:700 14px/1 var(--fd);letter-spacing:.1em;color:var(--mute);text-transform:uppercase}
+.l3 .t1 em{font-style:normal;color:#fff}
+.l3 .t2{display:flex;align-items:stretch;margin-left:-8px;background:linear-gradient(180deg,#f2f8ff,#d5e3f2);color:#06101c;clip-path:polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%)}
+.l3 .mg{padding:8px 10px 8px 20px;display:flex;flex-direction:column;justify-content:center;gap:2px}
+.l3 .mg b{font:800 30px/1 var(--fd)}
+.l3 .mg b small{font:700 16px var(--fd);margin-left:3px}
+.l3 .mg>span{font:700 12px/1 var(--fd);letter-spacing:.12em;color:#36506e}
+.l3 .sp{margin-left:auto;padding:8px 22px 8px 12px;border-left:1px solid rgba(6,16,28,.15);display:flex;flex-direction:column;justify-content:center;align-items:flex-end;gap:2px}
+.l3 .sp b{font:800 30px/1 var(--fd)}
+.l3 .sp b small{font:700 14px var(--fd);margin-left:2px}
+.l3 .sp>span{font:800 11px/1 var(--fd);letter-spacing:.14em;padding:3px 6px;background:#06101c;color:#fff}
+.l3 .sp>span.ap{background:#8a5a00;color:#fff}
+.stamp{white-space:nowrap;position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-9deg) scale(2.6);opacity:0;border:4px solid var(--warm);color:var(--warm);padding:8px 18px 6px;font:800 italic 46px/1 var(--fd);letter-spacing:.06em;text-shadow:0 0 20px rgba(255,182,39,.5);background:rgba(4,6,11,.55);transition:all .5s var(--spring);text-align:center;pointer-events:none}
+.stamp small{display:block;font:700 13px/1.4 var(--fd);letter-spacing:.2em;color:#fff}
+.stamp.on{opacity:1;transform:translate(-50%,-50%) rotate(-9deg) scale(1)}
+.acts{position:absolute;left:12px;right:12px;bottom:24px;display:flex;gap:8px;opacity:0;transform:translateY(16px);transition:all .45s var(--spring)}
+.acts.on{opacity:1;transform:none}
+.acts .pri{flex:1;font-size:19px;padding:0 12px}
+.acts .sec{font-size:16px;padding:0 12px}
+.skip{position:absolute;right:12px;top:14px;min-height:44px;padding:0 14px;font-size:15px}
+
+/* score */
+.sb{position:absolute;left:12px;right:12px;top:22px}
+.sbh{display:flex;justify-content:space-between;align-items:center;padding:7px 14px;background:linear-gradient(90deg,#16c6ea,#0b8fb3);color:#021018;font:800 14px/1 var(--fd);letter-spacing:.2em;clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%)}
+.sbr{display:grid;grid-template-columns:8px 1fr 56px 124px;align-items:stretch;height:142px;background:linear-gradient(180deg,rgba(16,26,44,.96),rgba(6,10,20,.96));border-bottom:1px solid rgba(255,255,255,.07);position:relative;overflow:hidden}
+.sbr .c{background:var(--tc)}
+.sbr .nm{display:flex;flex-direction:column;justify-content:center;padding-left:14px;gap:2px}
+.sbr .nm b{font:800 30px/1 var(--fd);letter-spacing:.04em;color:#fff}
+.sbr .nm span{font:700 12px/1 var(--fd);letter-spacing:.2em;color:var(--mute);margin-top:6px;display:flex;align-items:center;gap:6px}
+.sbr .nm span i{width:9px;height:9px;border-radius:50%;background:var(--warm);box-shadow:0 0 10px var(--warm)}
+.sbr .nm span.sv{color:var(--warm)}
+.sbr .g{display:flex;flex-direction:column;align-items:center;justify-content:center;background:rgba(255,255,255,.04);font:800 40px/1 var(--fd);color:var(--mute)}
+.sbr .g small{font:700 10px/1 var(--fd);letter-spacing:.2em;margin-bottom:4px}
+.sbr .p{display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#f6fbff,#d3e2f2);color:#021018;font:800 110px/1 var(--fd);overflow:hidden}
+.sbr .p span{display:block}
+.sbr .p.flip span{animation:flip .55s var(--spring)}
+@keyframes flip{from{transform:translateY(-80%);opacity:0}to{transform:none;opacity:1}}
+.sbr.lead .p{background:linear-gradient(180deg,#bff6ff,#5cdff5)}
+.sbf{display:flex;justify-content:space-between;padding:9px 14px;background:rgba(4,8,15,.9);font:700 13px/1 var(--fd);letter-spacing:.16em;color:var(--mute);text-transform:uppercase}
+.sbf b{color:#fff}
+.plus{position:absolute;left:12px;right:12px;bottom:150px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.plus .btn{min-height:84px;flex-direction:column;gap:4px;font-size:16px}
+.plus .btn b{font:800 36px/1 var(--fd)}
+.plusA{--tc:var(--cy)}.plusB{--tc:var(--warm)}
+.plus .sec{border-color:var(--tc);border-top-width:3px}
+.plus .sec b{color:var(--tc)}
+.undo{position:absolute;left:50%;transform:translateX(-50%);bottom:86px;min-height:48px;font-size:16px}
+.undo:active{transform:translateX(-50%) scale(.97)}
+.undo:disabled{opacity:.4}
+.burst{position:absolute;right:28px;top:50%;font:800 italic 40px/1 var(--fd);color:var(--cy);text-shadow:0 0 16px var(--cy);pointer-events:none;animation:burst 1s var(--spring) forwards}
+@keyframes burst{0%{transform:translate(0,-50%) scale(.4);opacity:0}30%{transform:translate(-30px,-50%) scale(1.2);opacity:1}100%{transform:translate(-40px,-120%) scale(1);opacity:0}}
+
+.tick{position:absolute;left:12px;right:12px;top:420px;display:flex;align-items:stretch;min-height:56px;border:0;padding:0;background:rgba(6,10,20,.9);border-top:1px solid var(--hair);text-align:left;transition:transform .12s}
+.tick:active{transform:scale(.97)}
+.tick .tv{display:flex;align-items:center;padding:0 16px 0 12px;background:var(--vc);color:var(--vink);font:800 italic 22px/1 var(--fd);clip-path:polygon(0 0,100% 0,calc(100% - 10px) 100%,0 100%);white-space:nowrap}
+.tick .tt{flex:1;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:6px 10px}
+.tick small{font:700 11px/1 var(--fd);letter-spacing:.2em;color:var(--cy)}
+.tick b{font:600 13px/1.2 var(--ft);color:#fff}
+.tick svg{width:22px;height:22px;align-self:center;margin-right:12px;color:var(--cy)}
+.land .tick{left:14px;right:auto;width:470px;top:auto;bottom:14px}
+/* match centre */
+.mc{position:absolute;inset:0 0 70px;overflow-y:auto;padding:18px 12px 20px;scrollbar-width:none}
+.mc::-webkit-scrollbar{display:none}
+.mch{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
+.mch h2{margin:4px 0 0;font:800 italic 40px/.9 var(--fd);text-transform:uppercase;color:#fff}
+.mcg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.big{padding:12px 14px 14px;position:relative}
+.big small{font:700 12px/1 var(--fd);letter-spacing:.2em;color:var(--mute);text-transform:uppercase}
+.big b{display:block;font:800 58px/.95 var(--fd);color:#fff;margin-top:6px}
+.big b small{font:700 18px var(--fd);color:var(--cy);letter-spacing:.06em;margin-left:3px}
+.big em{font:600 12px var(--ft);color:var(--mute);font-style:normal}
+.big.hot b{color:var(--cy);text-shadow:0 0 22px rgba(31,224,255,.35)}
+.sect{grid-column:1/-1;padding:12px 14px 14px}
+.sect h3{margin:0 0 10px;font:700 13px/1 var(--fd);letter-spacing:.22em;color:var(--cy);text-transform:uppercase}
+.bars{display:grid;gap:8px}
+.bar{display:grid;grid-template-columns:88px 1fr 44px;align-items:center;gap:8px}
+.bar span{font:700 15px/1 var(--fd);letter-spacing:.08em;color:#fff}
+.bar .tr{height:18px;background:rgba(255,255,255,.05);overflow:hidden}
+.bar .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--bc,var(--cy)),color-mix(in srgb,var(--bc,var(--cy)) 60%,#fff));transform-origin:left;transform:scaleX(0);transition:transform .9s var(--spring);clip-path:polygon(0 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.bar b{font:800 22px/1 var(--fd);text-align:right;color:#fff}
+.clips{display:grid;gap:8px}
+.clip{display:grid;grid-template-columns:96px 1fr auto;gap:12px;align-items:center;padding:6px 10px 6px 6px;border:0;border-left:3px solid var(--vc);text-align:left;width:100%;min-height:72px;opacity:0;transform:translateX(20px);animation:cin .5s var(--spring) forwards}
+@keyframes cin{to{opacity:1;transform:none}}
+.clip:active{transform:scale(.97)}
+.thumb{width:96px;height:62px;position:relative;overflow:hidden;perspective:240px;perspective-origin:50% 20%;background:radial-gradient(100% 90% at 50% 0,#1a2c44,#04060b)}
+.thumb .tp{position:absolute;left:50%;top:50%;width:420px;height:800px;margin:-400px 0 0 -210px;transform:translateY(14px) rotateX(55deg) rotateZ(var(--rz,0deg)) scale(.12)}
+.thumb .tp svg{width:420px;height:800px;display:block}
+.thumb .vt{position:absolute;left:0;bottom:0;padding:2px 6px;font:800 11px/1.1 var(--fd);letter-spacing:.06em;background:var(--vc);color:var(--vink)}
+.clip .ct b{display:block;font:800 22px/1 var(--fd);color:#fff;text-transform:uppercase}
+.clip .ct span{font:600 12px/1.4 var(--ft);color:var(--mute)}
+.clip .cs{font:800 24px/1 var(--fd);color:#fff;text-align:right}
+.clip .cs small{display:block;font:700 10px/1 var(--fd);letter-spacing:.16em;color:var(--mute);margin-top:3px}
+
+/* sheet */
+.sheet{position:absolute;inset:0;display:flex;align-items:flex-end;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet.on{opacity:1;pointer-events:auto}
+.sheet .in{width:100%;padding:16px 16px 24px;transform:translateY(100%);transition:transform .45s var(--spring)}
+.sheet.on .in{transform:none}
+.sheet h3{display:flex;justify-content:space-between;align-items:center;margin:0 0 14px;font:800 italic 28px/1 var(--fd);text-transform:uppercase}
+.row{margin-bottom:14px}
+.row>small{display:block;font:700 12px/1 var(--fd);letter-spacing:.22em;color:var(--mute);margin-bottom:8px;text-transform:uppercase}
+.opts{display:flex;gap:6px}
+.opts button{flex:1;min-height:46px;background:#0c1524;border:1px solid #273a55;font:700 17px/1 var(--fd);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%)}
+.opts button[aria-pressed=true]{background:var(--cy);color:#021018;border-color:var(--cy)}
+.opts button:active{transform:scale(.97)}
+.x{width:44px;height:44px;background:#0c1524;border:1px solid #273a55;display:flex;align-items:center;justify-content:center}
+.x svg{width:20px;height:20px}
+
+/* landscape */
+.land .nav{left:auto;top:0;width:76px;height:auto;flex-direction:column;border-top:0;border-left:1px solid rgba(31,224,255,.22);padding:6px 0;background:linear-gradient(90deg,rgba(5,9,17,.7),#04070d)}
+.land .nav button[aria-current=page]::before{top:22%;bottom:22%;left:0;right:auto;width:3px;height:auto}
+.land .nav button.sm{flex:0 0 52px}
+.land .rec-r{right:88px}
+.land .rally{left:auto;right:88px;bottom:88px;justify-content:flex-end}
+.land .rally>div{padding:6px 14px 8px}.land .rally b{font-size:26px}
+.land .go{left:auto;right:88px;bottom:16px;transform:none;min-width:200px;min-height:56px}
+.land .go:active{transform:scale(.97)}
+.land .ob{padding:16px 20px}
+.land .hero h1{font-size:50px}
+.land .obmid{padding-bottom:8px;gap:10px}
+.land .coach{bottom:84px;right:auto;width:420px}
+.land .foot{left:auto;width:300px;bottom:14px}
+.land .hint{left:auto;right:16px;width:300px;bottom:74px;text-align:right}
+.land .l3{bottom:14px;right:auto;width:520px}
+.land .l3 .vb{font-size:50px;min-width:110px}.land .l3 .vb.sm{font-size:30px}
+.land .acts{left:auto;right:12px;bottom:14px;width:236px;flex-direction:column;opacity:0}
+.land .acts.on{opacity:1}
+.land .inset{width:236px;right:12px;top:14px}
+.land .skip{right:auto;left:300px}
+.land .acts .sec,.land .acts .pri{min-height:48px}
+.land .sb{left:14px;right:auto;width:470px;top:18px}
+.land .sbr{height:116px;grid-template-columns:8px 1fr 54px 104px}.land .sbr .p{font-size:88px}
+.land .plus{left:auto;right:90px;bottom:auto;top:18px;width:250px;grid-template-columns:1fr}
+.land .plus .btn{min-height:96px}
+.land .undo{left:auto;right:90px;bottom:16px;width:250px;transform:none}
+.land .mc{inset:0 76px 0 0;padding:14px}
+.land .mcg{grid-template-columns:1fr 1fr 1fr 1fr}
+.land .sheet .in{width:520px;margin:0 auto}
+.land .tier{top:60px;right:40px}
+.land .gauge{width:190px;height:190px}.land .gauge .num b{font-size:72px}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:1ms!important;animation-delay:0s!important;transition-duration:1ms!important;transition-delay:0s!important}}
+</style>
+
+<header class="top">
+  <div class="brand"><b>Prime Time</b><span>Live sports broadcast: cinematic 3D replays and TV graphics over the court.</span></div>
+  <div class="ctl">
+    <div class="seg2" role="group" aria-label="Orientation"><button id="oP" aria-pressed="true">Portrait</button><button id="oL" aria-pressed="false">Landscape</button></div>
+    <button class="tb" id="restart">Restart</button>
+    <a class="tb" href="index.html">All vibes</a>
+  </div>
+</header>
+<main class="stage" id="stage">
+  <div class="wrap" id="wrap">
+    <div class="phone port" id="phone">
+      <div class="scr" id="scr">
+        <div class="scene" id="scene">
+          <div class="hall"></div><div class="beams"></div>
+          <div class="plane" id="plane">
+            <div class="floor"></div>
+            <div id="court"></div>
+            <svg class="arcsvg" viewBox="0 0 420 800" aria-hidden="true"><g id="fov"></g><path id="arcG"/><path id="arc"/></svg>
+            <div class="mark" id="mark"><i class="unc"></i><i class="cork"></i></div>
+            <div class="imp" id="imp"><i></i><i></i><i></i></div>
+            <div class="net"></div>
+            <div class="tripod"><svg viewBox="0 0 40 120" width="40" height="120" aria-hidden="true"><rect x="8" y="0" width="24" height="40" rx="3" fill="#0b1220" stroke="#1fe0ff" stroke-width="2"/><circle cx="20" cy="8" r="3" fill="#1fe0ff"/><path d="M20 40v30M20 70L6 120M20 70l14 50M20 70v50" stroke="#c9d6e6" stroke-width="2.5" fill="none"/></svg></div>
+            <div class="mk"></div><div class="mk"></div><div class="mk"></div><div class="mk"></div>
+            <div class="shd" id="shd"></div>
+            <div id="trail"></div>
+            <div class="sh" id="sh"></div>
+          </div>
+          <div class="vig"></div>
+          <div class="dimmer"></div>
+          <div class="scan" id="scan"></div>
+        </div>
+        <div class="hud" id="hud"></div>
+        <div class="sheet" id="sheet"></div>
+      </div>
+    </div>
+  </div>
+</main>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gmat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#145040"/><stop offset=".5" stop-color="#1a6450"/><stop offset="1" stop-color="#13483a"/></linearGradient>
+  <radialGradient id="glit" cx=".5" cy=".55" r=".6"><stop offset="0" stop-color="#bff" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>
+  <pattern id="ptex" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="none"/><path d="M0 6L6 0" stroke="#000" stroke-opacity=".08"/></pattern>
+  <filter id="blur2"><feGaussianBlur stdDeviation="2"/></filter>
+  <filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs></svg>
+
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const wait = ms => new Promise(r => setTimeout(r, RM ? 0 : ms));
+const PX = 50, m2p = (x, y) => [210 + x * PX, 65 + y * PX];
+const TN = { a: 'Arjun & Rohit', b: 'Kiran & Sai' }, TS = { a: 'ARJUN · ROHIT', b: 'KIRAN · SAI' };
+const other = t => t === 'a' ? 'b' : 'a';
+const VW = { in: 'IN', out: 'OUT', close: 'TOO CLOSE' }, VC = { in: 'vIN', out: 'vOUT', close: 'vCLOSE' };
+
+/* ---------- data ---------- */
+const CALLS = [
+  { v: 'out', line: 'Left sideline', m: 3.2, sg: 1.1, shot: 'Smash', kmh: 287, sp: 'exact', hit: 'a', from: [0.8, 10.8], land: [-3.082, 3.4] },
+  { v: 'in', line: 'Far baseline', m: -11, sg: 1.0, shot: 'Clear', kmh: 96, sp: 'exact', hit: 'a', from: [-0.5, 11.5], land: [1.2, 0.11] },
+  { v: 'close', line: 'Right sideline', m: 0.6, sg: 1.0, shot: 'Smash', kmh: 187, sp: 'exact', hit: 'b', from: [-0.6, 2.2], land: [3.056, 9.6] },
+  { v: 'in', line: 'Right sideline', m: 0, on: 1, sg: 0.8, shot: 'Drop', kmh: 58, sp: 'approx', hit: 'b', from: [1.0, 4.0], land: [3.05, 8.2] },
+  { v: 'out', line: 'Far baseline', m: 22, sg: 1.6, shot: 'Lift', kmh: 74, sp: 'exact', hit: 'a', from: [0.3, 7.6], land: [-1.0, -0.22] },
+  { v: 'in', line: 'Left sideline', m: -3.1, sg: 1.2, shot: 'Smash', kmh: 201, sp: 'min', hit: 'a', from: [0.5, 10.6], land: [-3.019, 3.0] }
+];
+const PAST = [
+  { id: 15, v: 'out', line: 'Left sideline', m: 4.2, sg: 1.2, shot: 'Smash', kmh: 214, sp: 'exact', hit: 'a', from: [0.6, 10.8], land: [-3.092, 3.8], shots: 11, ms: 9810, at: '18-16' },
+  { id: 14, v: 'in', line: 'Far baseline', m: -11, sg: 1.0, shot: 'Clear', kmh: 96, sp: 'exact', hit: 'a', from: [-0.4, 11.6], land: [1.4, 0.11], shots: 13, ms: 12470, at: '18-15' },
+  { id: 12, v: 'close', line: 'Right sideline', m: 0.6, sg: 1.0, shot: 'Smash', kmh: 187, sp: 'exact', hit: 'b', from: [-0.5, 2.4], land: [3.056, 9.8], shots: 8, ms: 7320, at: '16-15' },
+  { id: 11, v: 'in', line: 'Right sideline', m: 0, on: 1, sg: 0.8, shot: 'Drop', kmh: 58, sp: 'approx', hit: 'b', from: [0.8, 4.2], land: [3.05, 8.3], shots: 17, ms: 15040, at: '16-14' },
+  { id: 9, v: 'out', line: 'Far baseline', m: 22, sg: 1.6, shot: 'Lift', kmh: 74, sp: 'exact', hit: 'a', from: [0.2, 7.8], land: [-1.1, -0.22], shots: 6, ms: 5660, at: '15-13' },
+  { id: 6, v: 'in', line: 'Left sideline', m: -3.1, sg: 1.2, shot: 'Smash', kmh: 201, sp: 'min', hit: 'b', from: [0.4, 2.6], land: [-3.019, 10.0], shots: 9, ms: 8930, at: '12-11' }
+];
+const fresh = () => ({ scr: 'ob1', score: { a: 18, b: 16, ga: 1, gb: 0, game: 2, serve: 'a' }, undo: [], hist: PAST.map(c => ({ ...c })), ci: 0, rally: 16, call: null, chal: false, set: { voice: 'Line judge', units: 'kmh', shuttle: 'Feather' }, checked: false, sheet: false, flash: null });
+let S = fresh(), ORI = 'port', muted = false;
+try { ORI = localStorage.getItem('cc-orient') === 'land' ? 'land' : 'port'; } catch (e) {}
+
+/* ---------- format ---------- */
+const winnerOf = c => c.v === 'close' ? null : c.v === 'out' ? other(c.hit) : c.hit;
+const sv = kmh => S.set.units === 'mph' ? Math.round(kmh * 0.621) : kmh;
+const unit = () => S.set.units === 'mph' ? 'mph' : 'km/h';
+const pre = c => c.sp === 'min' ? '≥' : c.sp === 'approx' ? '~' : '';
+const SPL = { exact: 'EXACT', approx: '~ APPROX', min: '≥ AT LEAST' };
+const marg = c => c.on ? 'ON THE LINE' : `${Math.abs(c.m)} CM ${c.m > 0 ? 'OUT' : 'IN'}`;
+const fmtT = ms => { const cs = Math.floor(ms / 10), s = Math.floor(cs / 100), c = cs % 100; return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}.${String(c).padStart(2, '0')}`; };
+const serveSide = () => S.score[S.score.serve] % 2 === 0 ? 'RIGHT' : 'LEFT';
+
+/* ---------- icons ---------- */
+const ic = (d, w = 2) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const I = {
+  live: ic('<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4M3.5 3.5a12 12 0 0 0 0 17M20.5 3.5a12 12 0 0 1 0 17"/>'),
+  score: ic('<rect x="3" y="5" width="18" height="14"/><path d="M12 5v14M7 10h2v4M15 10h2v4h-2"/>'),
+  chart: ic('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+  cog: ic('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'),
+  snd: ic('<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>'),
+  mute: ic('<path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/>'),
+  replay: ic('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>'),
+  flag: ic('<path d="M4 22V4M4 4h13l-2 4 2 4H4"/>'),
+  check: ic('<path d="M4 12l5 5L20 6"/>', 2.6),
+  undo: ic('<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/>'),
+  play: ic('<path d="M7 4l13 8-13 8z" fill="currentColor"/>'),
+  stop: ic('<rect x="6" y="6" width="12" height="12" fill="currentColor"/>'),
+  next: ic('<path d="M9 5l7 7-7 7"/>', 2.6),
+  back: ic('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
+  x: ic('<path d="M6 6l12 12M18 6L6 18"/>'),
+  move: ic('<path d="M12 5v14M6 13l6 6 6-6"/>'),
+  tilt: ic('<path d="M4 7l8 10 8-10"/><path d="M12 3v4"/>'),
+  scan: ic('<path d="M3 7V3h4M17 3h4v4M21 17v4h-4M7 21H3v-4M3 12h18"/>'),
+  shuttle: ic('<circle cx="12" cy="18" r="3"/><path d="M10 15.5L5 4M14 15.5L19 4M12 15V3M5 4h14"/>')
+};
+
+/* ---------- court drawing ---------- */
+const LN = [[[-3.05, 0], [3.05, 0]], [[-3.05, 13.4], [3.05, 13.4]], [[-3.05, 0], [-3.05, 13.4]], [[3.05, 0], [3.05, 13.4]], [[-2.59, 0], [-2.59, 13.4]], [[2.59, 0], [2.59, 13.4]],
+  [[-3.05, .76], [3.05, .76]], [[-3.05, 12.64], [3.05, 12.64]], [[-3.05, 4.72], [3.05, 4.72]], [[-3.05, 8.68], [3.05, 8.68]], [[0, 0], [0, 4.72]], [[0, 8.68], [0, 13.4]]]
+  .map(([a, b]) => { const p = m2p(...a), q = m2p(...b); return `M${p[0]} ${p[1]}L${q[0]} ${q[1]}`; }).join('');
+const MAT = (() => { const [x1, y1] = m2p(-3.7, -0.75), [x2, y2] = m2p(3.7, 14.15); return { x: x1, y: y1, w: x2 - x1, h: y2 - y1 }; })();
+const courtSVG = (mini = '') => `<svg class="csvg" viewBox="0 0 420 800" aria-hidden="true">
+  <rect x="${MAT.x}" y="${MAT.y}" width="${MAT.w}" height="${MAT.h}" fill="url(#gmat)"/>
+  <rect x="${MAT.x}" y="${MAT.y}" width="${MAT.w}" height="${MAT.h}" fill="url(#ptex)"/>
+  <rect x="${MAT.x}" y="${MAT.y}" width="${MAT.w}" height="${MAT.h}" fill="url(#glit)"/>
+  ${mini ? '' : `<path d="${LN}" stroke="#bdf3ff" stroke-width="6" opacity=".35" filter="url(#blur2)" fill="none"/>`}
+  <path d="${LN}" stroke="#f7fbff" stroke-width="${mini ? 7 : 2.2}" fill="none"/>${mini}</svg>`;
+$('#court').innerHTML = courtSVG();
+$('#trail').innerHTML = Array.from({ length: 14 }, () => '<i class="td"></i>').join('');
+(() => { const [px, py] = m2p(0, 15.2), cs = [m2p(-3.05, 0), m2p(3.05, 0)];
+  $('#fov').innerHTML = `<path d="M${px} ${py}L${cs[0][0]} ${cs[0][1]}L${cs[1][0]} ${cs[1][1]}Z" fill="rgba(31,224,255,.10)" stroke="#1fe0ff" stroke-width="2" stroke-dasharray="8 6"/>`; })();
+const MK = $$('.mk'); [[-3.05, 13.4], [3.05, 13.4], [3.05, 0], [-3.05, 0]].forEach((p, i) => { const [x, y] = m2p(...p); MK[i].style.left = x + 'px'; MK[i].style.top = y + 'px'; });
+
+/* ---------- elements ---------- */
+const phone = $('#phone'), scr = $('#scr'), scene = $('#scene'), plane = $('#plane'), hud = $('#hud'), sheet = $('#sheet');
+const sh = $('#sh'), shd = $('#shd'), TD = $$('.td'), arc = $('#arc'), arcG = $('#arcG'), mark = $('#mark'), imp = $('#imp');
+
+/* ---------- camera ---------- */
+let rxNow = 58, tok = 0;
+function camOf(n, o = {}) {
+  const L = ORI === 'land';
+  const C = {
+    hero: { ty: L ? -10 : -60, rx: 54, rz: o.rz || 0, s: L ? .5 : .74 },
+    side: { tx: L ? 150 : 0, ty: L ? -30 : 30, rx: 58, rz: 8, s: L ? .36 : .56 },
+    setA: { ty: L ? 20 : -10, rx: 50, rz: 0, s: L ? .56 : .92 },
+    setB: { ty: L ? 10 : -20, rx: 53, rz: 0, s: L ? .52 : .86 },
+    play: { tx: L ? -30 : 0, ty: L ? 10 : -10, rx: 58, rz: 0, s: L ? .56 : .86 },
+    top: { ty: L ? -10 : -40, rx: 12, rz: L ? -72 : -18, s: L ? .62 : .72 },
+    zoom: { tx: L ? -120 : 0, ty: L ? -40 : -80, rx: 32, rz: L ? -64 : -24, s: L ? 1.8 : 2.2, fx: o.fx, fy: o.fy }
+  }[n];
+  return { tx: 0, fx: 0, fy: 0, ...C, fx: C.fx || 0, fy: C.fy || 0 };
+}
+const camT = c => `translate3d(${c.tx}px,${c.ty}px,0) rotateX(${c.rx}deg) rotateZ(${c.rz}deg) scale(${c.s}) translate(${c.fx}px,${c.fy}px)`;
+function setCam(n, ms = 1200, o, ease = 'var(--cam)') {
+  const c = typeof n === 'string' ? camOf(n, o) : n;
+  plane.style.transition = ms && !RM ? `transform ${ms}ms ${ease}` : 'none';
+  plane.style.transform = camT(c); rxNow = c.rx;
+}
+
+/* ---------- shuttle ---------- */
+let trailPts = [];
+function place(x, y, z, trail) {
+  const [px, py] = m2p(x, y), pz = z * PX;
+  sh.style.opacity = 1; shd.style.opacity = Math.max(.15, .8 - z * .15);
+  sh.style.transform = `translate3d(${px}px,${py}px,${pz}px) rotateX(${-rxNow}deg)`;
+  shd.style.transform = `translate3d(${px}px,${py}px,.5px) scale(${1 + z * .25})`;
+  if (trail) { trailPts.unshift([px, py, pz]); trailPts.length = Math.min(trailPts.length, TD.length * 2); }
+  TD.forEach((d, i) => { const p = trail && trailPts[i * 2 + 1]; if (!p) { d.style.opacity = 0; return; }
+    d.style.opacity = (1 - i / TD.length) * .8; d.style.transform = `translate3d(${p[0]}px,${p[1]}px,${p[2]}px) rotateX(${-rxNow}deg) scale(${1 - i / TD.length * .8})`; });
+}
+function hideShuttle() { sh.style.opacity = 0; shd.style.opacity = 0; trailPts = []; TD.forEach(d => d.style.opacity = 0); }
+function fly(a, b, ms, h0, peak, h1, onF) {
+  return new Promise(res => {
+    const my = tok, t0 = performance.now();
+    const step = now => {
+      if (my !== tok) return res(false);
+      const p = RM ? 1 : Math.min(1, (now - t0) / ms);
+      const x = a[0] + (b[0] - a[0]) * p, y = a[1] + (b[1] - a[1]) * p, z = h0 + (h1 - h0) * p + 4 * peak * p * (1 - p);
+      place(x, y, z, true); onF && onF(p);
+      p < 1 ? requestAnimationFrame(step) : res(true);
+    };
+    requestAnimationFrame(step);
+  });
+}
+const PROF = { Smash: [2.7, 0, 0], Clear: [2.4, 5.2, 0], Lift: [0.5, 4.2, 0], Drop: [2.2, .5, 0], Drive: [1.5, .25, 1.3], Net: [.4, .5, .3] };
+
+/* ---------- screen pos helper ---------- */
+function toScreen(el) {
+  const r = el.getBoundingClientRect(), s = scr.getBoundingClientRect(), k = s.width / scr.offsetWidth;
+  return [(r.left + r.width / 2 - s.left) / k, (r.top + r.height / 2 - s.top) / k];
+}
+
+/* ---------- sound ---------- */
+let AC = null;
+function tone(f, d = .09, type = 'sine', g = .08, f2) {
+  if (muted || !AC) return; const t = AC.currentTime, o = AC.createOscillator(), v = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  v.gain.setValueAtTime(g, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v).connect(AC.destination); o.start(t); o.stop(t + d + .02);
+}
+const sfx = {
+  tick: () => tone(1400, .04, 'square', .03),
+  lock: () => tone(880, .08, 'triangle', .07, 1320),
+  hit: () => tone(320, .06, 'triangle', .06, 180),
+  land: () => tone(140, .25, 'sine', .14, 60),
+  whoosh: () => tone(300, .5, 'sawtooth', .025, 900),
+  reveal: v => { tone(v === 'out' ? 392 : v === 'in' ? 659 : 523, .18, 'triangle', .09); setTimeout(() => tone(v === 'out' ? 262 : v === 'in' ? 988 : 523, .3, 'triangle', .09), 140); },
+  score: () => { tone(784, .1, 'triangle', .08); setTimeout(() => tone(1175, .18, 'triangle', .08), 90); },
+  stamp: () => tone(110, .3, 'square', .07, 70)
+};
+
+/* ---------- count-up ---------- */
+function countUp(el, to, ms = 700, dec = 0) {
+  if (!el) return; if (RM) { el.textContent = to.toFixed(dec); return; }
+  const t0 = performance.now(), f = now => { const p = Math.min(1, (now - t0) / ms), e = 1 - Math.pow(1 - p, 3);
+    el.textContent = (to * e).toFixed(dec); if (p < 1) requestAnimationFrame(f); }; requestAnimationFrame(f);
+}
+
+/* ---------- templates ---------- */
+const nav = cur => `<nav class="nav" aria-label="Main">
+  ${[['live', 'Live', I.live], ['score', 'Score', I.score], ['centre', 'Centre', I.chart]].map(([k, l, i]) => `<button data-a="go" data-k="${k}" ${cur === k ? 'aria-current="page"' : ''}>${i}${l}</button>`).join('')}
+  <button class="sm" data-a="sheet" aria-label="Settings">${I.cog}</button>
+  <button class="sm" data-a="mute" aria-label="${muted ? 'Sound off, turn on' : 'Sound on, turn off'}">${muted ? I.mute : I.snd}</button></nav>`;
+const bug = () => { const c = S.score; return `<div class="bug" aria-label="Score ${TN.a} ${c.a}, ${TN.b} ${c.b}, game ${c.game}">
+  <div class="hd"><span>GAME ${c.game}</span><span>G · PTS</span></div>
+  ${['a', 'b'].map(t => `<div class="r"><i class="sv ${c.serve === t ? 'on' : ''}"></i><span class="nm">${TS[t]}</span><span class="g tab">${c['g' + t]}</span><span class="p tab">${c[t]}</span></div>`).join('')}</div>`; };
+const logo = `<div class="logo">${I.shuttle}Court Commander</div>`;
+const dots = n => `<div class="dots" aria-label="Step ${n} of 3">${[1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`;
+
+function closeup(c) {
+  const k = 5, ex = 120, cx = ex - c.m * k, cy = 74, r = 2 * c.sg * k, vc = { in: '#3ff0b2', out: '#ff4a64', close: '#ffb627' }[c.v];
+  const a = Math.min(ex, cx), b = Math.max(ex, cx), dy = cy + r + 14;
+  const dim = c.on ? `<text class="dt" x="${ex + 10}" y="${dy + 12}" text-anchor="middle">ON THE LINE</text>` :
+    `<path class="dm" d="M${a} ${dy}H${b}M${a} ${dy - 5}v10M${b} ${dy - 5}v10"/><text class="dt" x="${b - a < 50 ? a - 6 : (a + b) / 2}" y="${b - a < 50 ? dy + 5 : dy + 18}" text-anchor="${b - a < 50 ? 'end' : 'middle'}">${Math.abs(c.m)} cm</text>`;
+  return `<svg class="cu" viewBox="0 0 240 160" role="img" aria-label="Landing seen from above: ${marg(c).toLowerCase()} of the ${c.line.toLowerCase()}, plus or minus ${c.sg} centimetres">
+  <defs><linearGradient id="cug" x1="0" x2="1"><stop offset="0" stop-color="#2a1a0d"/><stop offset="1" stop-color="#3b2512"/></linearGradient></defs>
+  <rect width="${ex}" height="160" fill="url(#cug)"/><rect x="${ex}" width="${240 - ex}" height="160" fill="#17594a"/>
+  <rect x="${ex}" width="20" height="160" fill="#f4f8ff"/>
+  <text x="6" y="14">OUTSIDE</text><text x="234" y="14" text-anchor="end">COURT</text>
+  <text x="${ex + 10}" y="152" text-anchor="middle" style="fill:#06101c">4 CM</text>
+  <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${vc}" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="${cx}" y="${cy - r - 5}" text-anchor="middle" style="fill:${vc}">±${c.sg.toFixed(1)} CM</text>
+  <circle cx="${cx}" cy="${cy}" r="6.5" fill="#fff" stroke="#06101c" stroke-width="1.5"/><circle cx="${cx - 2}" cy="${cy - 2}" r="2" fill="#dfe9f7"/>
+  ${dim}<path class="dm" d="M8 140h50M8 135v10M58 135v10"/><text x="64" y="144">10 CM</text></svg>`;
+}
+
+function mini(c) {
+  const [x0, y0] = m2p(...c.from), [x1, y1] = m2p(...c.land), mx = (x0 + x1) / 2 + (y1 - y0) * .12, my = (y0 + y1) / 2;
+  const vc = { in: '#3ff0b2', out: '#ff4a64', close: '#ffb627' }[c.v];
+  return courtSVG(`<path d="M${x0} ${y0}Q${mx} ${my} ${x1} ${y1}" stroke="#bff6ff" stroke-width="14" fill="none" stroke-linecap="round"/><circle cx="${x1}" cy="${y1}" r="34" fill="${vc}"/><circle cx="${x1}" cy="${y1}" r="64" fill="none" stroke="${vc}" stroke-width="10"/>`);
+}
+
+const T = {
+  ob1: () => `<div class="ob">
+    <div class="obtop">${logo}<span class="rec"><i></i>LIVE</span></div>
+    <div class="obmid hero">
+      <div class="l3s"><span class="a">240 FPS · ON YOUR PHONE</span></div>
+      <h1>Every line.<br><em>Called.</em></h1>
+      <div class="vchips"><span class="vchip vIN">IN</span><span class="vchip vOUT">OUT</span><span class="vchip vCLOSE">TOO CLOSE</span></div>
+    </div>
+    <div class="obfoot">${dots(1)}<button class="btn pri" data-a="to" data-k="ob2">Next ${I.next}</button></div></div>`,
+  ob2: () => `<div class="ob">
+    <div class="obtop">${logo}<span class="kick">Phone check</span></div>
+    <div class="obmid" style="justify-content:center">
+      <div class="gauge"><svg viewBox="0 0 240 240" aria-hidden="true"><circle cx="120" cy="120" r="100" fill="none" stroke="#14233a" stroke-width="14" stroke-dasharray="471 628"/>
+        <circle id="garc" cx="120" cy="120" r="100" fill="none" stroke="#1fe0ff" stroke-width="14" stroke-dasharray="471 628" stroke-dashoffset="${S.checked ? 0 : 471}" style="filter:drop-shadow(0 0 8px #1fe0ff)"/></svg>
+        <div class="num"><b class="tab" id="fps">${S.checked ? 240 : 0}</b><span>FPS</span></div></div>
+      <div class="chk" id="chk">${[['240 fps slow motion'], ['Tracks on the phone'], ['Razr 50 Ultra']].map(([t]) => `<div class="${S.checked ? 'on' : ''}">${I.check}${t}</div>`).join('')}</div>
+    </div>
+    <div class="tier ${S.checked ? 'on' : ''}" id="tier">TIER A<small>READY</small></div>
+    <div class="obfoot">${dots(2)}<button class="btn pri" data-a="${S.checked ? 'to' : 'check'}" data-k="ob3" id="ckb">${S.checked ? 'Next ' + I.next : 'Run check'}</button></div></div>`,
+  ob3: () => `<div class="ob">
+    <div class="obtop">${logo}<span class="kick">Placement</span></div>
+    <div class="callout pe0" style="left:24px;top:110px"><b>2 m</b> high</div>
+    <div class="callout pe0" style="right:24px;top:170px"><b>1.5 m</b> behind</div>
+    <div class="callout pe0" style="left:24px;top:230px"><b>Centre</b> line</div>
+    <div class="obmid"><div class="l3s"><span class="a">Tripod behind the baseline</span><div class="b panel ang disp" style="font:800 30px/1.05 var(--fd)">See the whole court</div></div></div>
+    <div class="obfoot">${dots(3)}<button class="btn pri" data-a="to" data-k="setup">Find court ${I.next}</button></div></div>`,
+  setup: () => `<div class="rbug"><span class="a">${I.scan}COURT SETUP</span><span class="b" id="lk">0 / 4</span></div>
+    <svg class="outline pe0" id="outl"><polygon points=""/></svg>
+    ${[0, 1, 2, 3].map(i => `<button class="hdl" data-i="${i}" aria-label="Corner ${i + 1}, ${['near left', 'near right', 'far right', 'far left'][i]}. Drag to nudge"><span class="rg"></span><span class="n">${i + 1}</span></button>`).join('')}
+    <div id="coach"></div>
+    <div class="hint pe0" id="hint"></div>
+    <div class="foot"><button class="btn pri" id="lock" data-a="lockc" disabled>Lock court ${I.check}</button></div>`,
+  live: () => `${bug()}
+    <div class="rec-r"><span class="rec"><i></i>REC <span class="tab" id="rt">00:00.00</span></span><span class="rec cy"><i></i>240 FPS</span></div>
+    <div class="spd" id="spd" style="opacity:0"><b class="tab" id="spv">0</b><span id="spl">KM/H</span></div>
+    <div class="rally pe0"><div><small>RALLY</small><b class="tab">${S.rally}</b></div><div><small>SHOTS</small><b class="tab" id="shots">0</b></div><div><small>TIME</small><b class="tab" id="rtime">0.0</b></div></div>
+    <button class="btn pri go" id="gob" data-a="start">${I.play}Start rally</button>
+    <div class="calling pe0" id="calling"><b>CALLING</b><div class="bar"><i></i></div><small class="tab">Frame 1 812 · 240 fps</small></div>
+    ${nav('live')}`,
+  call: () => { const c = S.call, w = winnerOf(c);
+    return `<div class="${S.chal ? 'chal' : ''}"><div class="rbug"><span class="a">${S.chal ? I.flag + 'CHALLENGE REVIEW' : I.replay + 'REPLAY'}</span><span class="b tab">R${c.id} · ${c.shot.toUpperCase()}</span></div></div>
+    <div class="inset ${VC[c.v]}" id="inset"><div class="h"><span>CLOSE-UP · TOP VIEW</span><span>MM</span></div>${closeup(c)}</div>
+    <div class="l3 ${VC[c.v]}" id="l3">
+      <div class="vb ${c.v === 'close' ? 'sm' : ''}">${c.v === 'close' ? 'TOO<br>CLOSE' : VW[c.v]}</div>
+      <div class="t1"><em>${c.line.toUpperCase()}</em><span>${c.v === 'close' ? 'NO POINT' : w ? '+1 ' + TS[w] : ''}</span></div>
+      <div class="t2"><div class="mg"><b class="tab">${c.on ? 'LINE' : `<span id="mgv">${Math.abs(c.m)}</span><small>CM ${c.m > 0 ? 'OUT' : 'IN'}</small>`}</b><span>± ${c.sg.toFixed(1)} CM</span></div>
+        <div class="sp"><b class="tab">${pre(c)}<span id="spdv">${sv(c.kmh)}</span><small>${unit()}</small></b><span class="${c.sp === 'exact' ? '' : 'ap'}">${SPL[c.sp]}</span></div></div>
+    </div>
+    <div class="stamp" id="stamp">CALL STANDS<small>${c.v === 'close' ? 'STILL TOO CLOSE' : VW[c.v] + ' · ' + marg(c)}</small></div>
+    <div class="acts" id="acts">
+      <button class="btn sec ico" data-a="replay" aria-label="Replay">${I.replay}</button>
+      ${c.past ? '' : `<button class="btn sec" data-a="chal">${I.flag}${S.chal ? 'Again' : 'Challenge'}</button>`}
+      ${c.past ? `<button class="btn pri" data-a="go" data-k="${S.back}">${I.back}${S.back === 'score' ? 'Score' : 'Match centre'}</button>` :
+        w ? `<button class="btn pri" data-a="award">+1 ${TS[w]}</button>` : `<button class="btn pri" data-a="replayPt">${I.replay}Replay point</button>`}
+    </div>
+    <button class="btn sec skip" id="skip" data-a="skip" style="display:none">Skip</button>`; },
+  score: () => { const c = S.score, lead = c.a === c.b ? '' : c.a > c.b ? 'a' : 'b';
+    return `<div class="sb" aria-live="polite">
+      <div class="sbh"><span>GAME ${c.game} · BEST OF 3</span><span>GAMES · PTS</span></div>
+      ${['a', 'b'].map(t => `<div class="sbr ${lead === t ? 'lead' : ''}" style="--tc:${t === 'a' ? 'var(--cy)' : 'var(--warm)'}" id="row-${t}">
+        <i class="c"></i><div class="nm"><b>${TS[t]}</b>${c.serve === t ? `<span class="sv"><i></i>SERVE · ${serveSide()}</span>` : '<span>RECEIVING</span>'}</div>
+        <div class="g"><small>G</small><span class="tab">${c['g' + t]}</span></div>
+        <div class="p ${S.flash === t ? 'flip' : ''}"><span class="tab">${c[t]}</span></div></div>`).join('')}
+      <div class="sbf"><span>Serve from the <b>${serveSide().toLowerCase()}</b></span><span>To <b>21</b> · cap <b>30</b></span></div></div>
+    ${S.hist[0] ? (h => `<button class="tick ${VC[h.v]}" data-a="clip" data-i="0" aria-label="Last call, rally ${h.id}, watch replay"><span class="tv">${VW[h.v]}</span><span class="tt"><small>LAST CALL · R${h.id}</small><b>${h.line} · ${h.on ? 'on the line' : marg(h).toLowerCase()} · ${pre(h)}${sv(h.kmh)} ${unit()}</b></span>${I.replay}</button>`)(S.hist[0]) : ''}
+    <div class="plus">
+      <button class="btn sec plusA" data-a="pt" data-t="a"><b>+1</b>${TS.a}</button>
+      <button class="btn sec plusB" data-a="pt" data-t="b"><b>+1</b>${TS.b}</button></div>
+    <button class="btn sec undo" data-a="undo" ${S.undo.length ? '' : 'disabled'}>${I.undo}Undo</button>
+    ${nav('score')}`; },
+  centre: () => { const h = S.hist, cnt = v => h.filter(c => c.v === v).length, mx = Math.max(1, cnt('in'), cnt('out'), cnt('close'));
+    const sm = h.filter(c => c.shot === 'Smash'), fast = sm.reduce((a, c) => c.kmh > a.kmh ? c : a, sm[0] || { kmh: 0 });
+    const lr = h.reduce((a, c) => (c.shots || 0) > (a.shots || 0) ? c : a, h[0]);
+    const shots = ['Smash', 'Clear', 'Lift', 'Drop'].map(s => [s, Math.max(0, ...h.filter(c => c.shot === s).map(c => c.kmh))]);
+    return `<div class="mc">
+      <div class="mch"><div><span class="kick">Game ${S.score.game} · ${S.score.a} to ${S.score.b}</span><h2>Match centre</h2></div><span class="rec"><i></i>LIVE</span></div>
+      <div class="mcg">
+        <div class="big panel ang hot"><small>Fastest smash</small><b class="tab"><span data-cu="${sv(fast.kmh)}">0</span><small>${unit()}</small></b><em>R${fast.id} · ${SPL[fast.sp].toLowerCase()}</em></div>
+        <div class="big panel ang"><small>Longest rally</small><b class="tab"><span data-cu="${lr.shots}">0</span><small>SHOTS</small></b><em>R${lr.id} · ${(lr.ms / 1000).toFixed(1)} s</em></div>
+        <div class="sect panel ang"><h3>Calls</h3><div class="bars">
+          ${[['in', 'IN', 'var(--in)'], ['out', 'OUT', 'var(--out)'], ['close', 'TOO CLOSE', 'var(--close)']].map(([k, l, col]) => `<div class="bar"><span>${l}</span><div class="tr"><i style="--bc:${col}" data-w="${cnt(k) / mx}"></i></div><b class="tab">${cnt(k)}</b></div>`).join('')}
+        </div></div>
+        <div class="sect panel ang"><h3>Top speed · ${unit()}</h3><div class="bars">
+          ${shots.map(([s, v]) => `<div class="bar"><span>${s.toUpperCase()}</span><div class="tr"><i data-w="${v / 300}"></i></div><b class="tab">${v ? sv(v) : '-'}</b></div>`).join('')}
+        </div></div>
+        <div class="sect" style="padding:4px 0 0"><h3 style="padding-left:2px">Call clips</h3><div class="clips">
+          ${h.map((c, i) => `<button class="clip panel ${VC[c.v]}" style="animation-delay:${i * 60}ms" data-a="clip" data-i="${i}" aria-label="Rally ${c.id}, ${VW[c.v]}, ${c.shot}, ${c.kmh} km/h">
+            <span class="thumb"><span class="tp" style="--rz:${(i % 3 - 1) * 8}deg">${mini(c)}</span><span class="vt">${VW[c.v]}</span></span>
+            <span class="ct"><b>R${c.id} · ${c.shot}</b><span>${c.line} · ${c.on ? 'on the line' : marg(c).toLowerCase()}</span></span>
+            <span class="cs tab">${pre(c)}${sv(c.kmh)}<small>${unit().toUpperCase()}</small></span></button>`).join('')}
+        </div></div>
+      </div></div>${nav('centre')}`; }
+};
+const MODE = { ob1: 'ob1', ob2: 'ob2 m-dim', ob3: 'ob3', setup: 'setup', live: 'live', call: 'call', score: 'score m-dim', centre: 'centre m-dim' };
+
+/* ---------- render ---------- */
+function render() {
+  tok++;
+  const s = S.scr;
+  phone.className = 'phone ' + ORI;
+  scene.className = 'scene m-' + MODE[s];
+  hud.className = 'hud s-' + s;
+  hud.innerHTML = T[s]();
+  renderSheet();
+  (ENTER[s] || (() => {}))();
+}
+
+const ENTER = {
+  ob1() { hideShuttle(); clearCall(); const my = tok; let rz = -20, last = performance.now();
+    setCam(camOf('hero', { rz }), 900);
+    const f = now => { if (my !== tok) return; rz += (now - last) * .006; last = now; if (now - t0 > 900) setCam(camOf('hero', { rz }), 0); requestAnimationFrame(f); };
+    const t0 = performance.now(); requestAnimationFrame(f);
+    demoLoop(my); },
+  ob2() { hideShuttle(); setCam('top', 1400); },
+  async ob3() { hideShuttle(); setCam('side', 1400); const my = tok;
+    for (const el of $$('.callout')) { await wait(500); if (my !== tok) return; el.classList.add('on'); sfx.tick(); } },
+  setup() { hideShuttle(); clearCall(); runSetup(); },
+  live() { clearCall(); setCam('play', 1100); const p = servePos(S.score.serve); place(p[0], p[1], 1.1, false); },
+  call() { runCall(); },
+  score() { setCam('top', 1400); if (S.flash) { const r = $('#row-' + S.flash); if (r) r.insertAdjacentHTML('beforeend', '<span class="burst">+1</span>'); S.flash = null; } },
+  centre() { setCam('top', 1400); requestAnimationFrame(() => requestAnimationFrame(() => {
+    $$('.bar .tr i').forEach((el, i) => { el.style.transitionDelay = i * 70 + 'ms'; el.style.transform = `scaleX(${el.dataset.w})`; });
+    $$('[data-cu]').forEach(el => countUp(el, +el.dataset.cu, 900)); })); }
+};
+
+async function demoLoop(my) {
+  const pts = [[0.8, 10.6], [-2.2, 1.6], [1.9, 11.8], [2.4, 2.8], [-1.6, 9.4]];
+  let i = 0;
+  while (my === tok) {
+    const a = pts[i % pts.length], b = pts[(i + 1) % pts.length]; i++;
+    if (!await fly(a, b, 1100, 1.8, 2.2, 1.6)) return;
+    if (RM) return;
+  }
+}
+
+/* ---------- setup ---------- */
+const off = [[0, 0], [0, 0], [0, 0], [0, 0]];
+const locked = [false, false, false, false];
+async function runSetup() {
+  const my = tok; locked.fill(false); off.forEach(o => { o[0] = 0; o[1] = 0; });
+  setCam('setA', 0);
+  const H = $$('.hdl'), poly = $('#outl polygon');
+  const follow = () => { if (my !== tok) return;
+    const pts = MK.map((m, i) => { const p = toScreen(m); return [p[0] + off[i][0], p[1] + off[i][1]]; });
+    H.forEach((h, i) => h.style.transform = `translate(${pts[i][0]}px,${pts[i][1]}px)`);
+    const vis = pts.filter((_, i) => locked[i]);
+    poly.setAttribute('points', vis.length > 1 ? vis.map(p => p.join(',')).join(' ') : '');
+    requestAnimationFrame(follow); };
+  requestAnimationFrame(follow);
+  coach('scan', 'Finding the court', 'Hold still');
+  const sc = $('#scan'); sc.classList.remove('go'); void sc.offsetWidth; sc.classList.add('go'); sfx.whoosh();
+  await wait(900);
+  for (let i = 0; i < 4; i++) { if (my !== tok) return; locked[i] = true; H[i].classList.add('lock'); $('#lk').textContent = `${i + 1} / 4`; sfx.lock(); await wait(340); }
+  await wait(400); if (my !== tok) return;
+  coach('move', 'Move back 0.5 m', 'Coach'); await wait(1300); if (my !== tok) return;
+  setCam('setB', 1300); await wait(1600); if (my !== tok) return;
+  coach('tilt', 'Tilt down 4°', 'Coach'); await wait(1300); if (my !== tok) return;
+  setCam('play', 1200); await wait(1500); if (my !== tok) return;
+  coach('check', 'Looks perfect', 'Court locked', true); sfx.score();
+  $('#lock').disabled = false; $('#hint').textContent = 'Drag any corner to nudge';
+}
+function coach(icon, txt, sub, good) {
+  const el = $('#coach'); if (!el) return;
+  el.innerHTML = `<div class="coach coachin ${good ? 'good' : ''}" role="status"><span class="ic">${I[icon] || I.scan}</span><span class="tx panel"><small>${sub}</small><b>${txt}</b></span></div>`;
+}
+
+/* ---------- live rally ---------- */
+const servePos = t => { const even = S.score[t] % 2 === 0; return t === 'a' ? [even ? 1.1 : -1.1, 9.1] : [even ? -1.1 : 1.1, 4.3]; };
+const rnd = (a, b) => a + Math.random() * (b - a);
+let rallyOn = false;
+async function startRally() {
+  const my = tok, c = CALLS[S.ci % CALLS.length], h0 = S.score.serve;
+  let n = 6 + (S.ci % 3); if (((n - 1) % 2 === 0) !== (h0 === c.hit)) n++;
+  rallyOn = true; const t0 = performance.now(), gob = $('#gob');
+  gob.className = 'btn go stop'; gob.dataset.a = 'stopR'; gob.innerHTML = I.stop + 'Stop';
+  const tick = () => { if (my !== tok || !rallyOn) return; const ms = performance.now() - t0; $('#rt').textContent = fmtT(ms); $('#rtime').textContent = (ms / 1000).toFixed(1); requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+  let pos = servePos(h0), z = 1.1, shots = 0;
+  const spd = $('#spd');
+  for (let i = 0; i < n; i++) {
+    const hitter = (n - 1 - i) % 2 === 0 ? c.hit : other(c.hit), last = i === n - 1;
+    let to, type, kmh, approx = false;
+    if (last) { to = c.land; type = c.shot; kmh = c.kmh; approx = c.sp !== 'exact'; }
+    else if (i === n - 2) { to = c.from; type = 'Clear'; kmh = Math.round(rnd(88, 120)); }
+    else { const far = hitter === 'a'; to = [rnd(-2.5, 2.5), far ? rnd(1, 5.6) : rnd(7.8, 12.4)];
+      type = i === 0 ? 'Net' : ['Smash', 'Drive', 'Clear', 'Drop'][Math.floor(Math.random() * 4)];
+      kmh = Math.round({ Smash: rnd(170, 260), Drive: rnd(110, 160), Clear: rnd(85, 125), Drop: rnd(48, 72), Net: rnd(30, 45) }[type]); }
+    const [ph, pk, pe] = PROF[type] || PROF.Drive;
+    const ms = { Smash: 520, Drive: 620, Clear: 1050, Drop: 820, Net: 720, Lift: 1000 }[type] * (last ? 1.15 : 1);
+    shots++; $('#shots').textContent = shots; sfx.hit();
+    $('#spv').textContent = (last ? pre(c) : '') + sv(kmh); $('#spl').innerHTML = `${unit().toUpperCase()}<br>${type.toUpperCase()}`;
+    spd.classList.remove('pop'); void spd.offsetWidth; spd.classList.add('pop'); spd.style.opacity = 1;
+    const ok = await fly(pos, to, ms, i === 0 ? 1.1 : ph, pk, last ? 0 : (pe || 1.6), () => { const p = toScreen(sh); spd.style.transform = `translate(${p[0] + 16}px,${p[1] - 40}px)`; });
+    if (!ok) return; pos = to;
+  }
+  sfx.land(); spd.style.opacity = 0;
+  endRally(my, shots, performance.now() - t0);
+}
+async function endRally(my, shots, ms) {
+  rallyOn = false; if (my !== tok) return;
+  const c = CALLS[S.ci % CALLS.length];
+  $('#gob').style.visibility = 'hidden'; $('#calling').classList.add('on');
+  await wait(1250); if (my !== tok) return;
+  S.call = { ...c, id: S.rally, shots: shots || 7, ms: Math.round(ms) || 7400, at: `${S.score.a}-${S.score.b}` }; S.ci++; S.chal = false;
+  S.scr = 'call'; render();
+}
+
+/* ---------- the call ---------- */
+function clearCall() { arc.setAttribute('d', ''); arcG.setAttribute('d', ''); mark.classList.remove('on'); imp.classList.remove('go'); }
+async function runCall() {
+  tok++; const my = tok, c = S.call;
+  const [x0, y0] = m2p(...c.from), [x1, y1] = m2p(...c.land);
+  const side = c.land[0] >= 0 ? 1 : -1, mx = (x0 + x1) / 2 + side * 34 + (y1 - y0) * .08, my2 = (y0 + y1) / 2;
+  const d = `M${x0} ${y0}Q${mx} ${my2} ${x1} ${y1}`;
+  [arc, arcG].forEach(p => p.setAttribute('d', d));
+  const len = arc.getTotalLength();
+  const vcol = { in: 'var(--in)', out: 'var(--out)', close: 'var(--close)' }[c.v];
+  mark.style.setProperty('--vc', vcol); imp.style.setProperty('--vc', vcol);
+  [mark, imp].forEach(el => el.style.transform = `translate3d(${x1}px,${y1}px,1.5px)`);
+  mark.classList.remove('on'); imp.classList.remove('go');
+  ['l3', 'inset', 'stamp', 'acts'].forEach(id => $('#' + id).classList.remove('on'));
+  const zoom = camOf('zoom', { fx: 210 - x1, fy: 400 - y1 });
+  const end = () => { arc.style.strokeDasharray = arcG.style.strokeDasharray = 'none'; place(c.land[0], c.land[1], 0, false); mark.classList.add('on'); setCam(zoom, 0);
+    ['l3', 'inset', 'acts'].forEach(id => $('#' + id).classList.add('on')); if (S.chal) $('#stamp').classList.add('on');
+    const s = $('#spdv'); if (s) s.textContent = sv(c.kmh); };
+  if (RM) return end();
+  const skip = $('#skip'); skip.style.display = ''; skip.onclick = () => { tok++; end(); skip.style.display = 'none'; };
+  [arc, arcG].forEach(p => { p.style.strokeDasharray = `${len} ${len}`; p.style.strokeDashoffset = len; });
+  const prof = PROF[c.shot] || PROF.Smash;
+  place(c.from[0], c.from[1], prof[0], false);
+  setCam('play', 500); await wait(650); if (my !== tok) return;
+  sfx.whoosh(); setCam('top', 1500); await wait(1250); if (my !== tok) return;
+  // the flight: the glowing arc draws itself as the shuttle travels it
+  await new Promise(res => { const t0 = performance.now(), D = c.shot === 'Smash' ? 950 : 1500;
+    const f = now => { if (my !== tok) return res();
+      const p = Math.min(1, (now - t0) / D), e = c.shot === 'Smash' ? p * p * (.6 + .4 * p) + p * .0 : p;
+      const pt = arc.getPointAtLength(e * len), z = prof[0] * (1 - e) + 4 * prof[1] * e * (1 - e);
+      const off = len * (1 - e); arc.style.strokeDashoffset = off; arcG.style.strokeDashoffset = off;
+      sh.style.opacity = 1; shd.style.opacity = .6;
+      sh.style.transform = `translate3d(${pt.x}px,${pt.y}px,${z * PX}px) rotateX(${-rxNow}deg)`;
+      shd.style.transform = `translate3d(${pt.x}px,${pt.y}px,.5px) scale(${1 + z * .25})`;
+      p < 1 ? requestAnimationFrame(f) : res(); };
+    requestAnimationFrame(f); });
+  if (my !== tok) return;
+  sfx.land(); imp.classList.add('go'); mark.classList.add('on');
+  await wait(350); if (my !== tok) return;
+  setCam(zoom, 1400); await wait(1000); if (my !== tok) return;
+  $('#l3').classList.add('on'); sfx.reveal(c.v);
+  const mg = $('#mgv'); if (mg) countUp(mg, Math.abs(c.m), 700, Math.abs(c.m) % 1 ? 1 : 0);
+  countUp($('#spdv'), sv(c.kmh), 800);
+  await wait(800); if (my !== tok) return;
+  $('#inset').classList.add('on'); sfx.tick();
+  if (S.chal) { await wait(700); if (my !== tok) return; $('#stamp').classList.add('on'); sfx.stamp(); }
+  await wait(300); if (my !== tok) return;
+  $('#acts').classList.add('on'); skip.style.display = 'none';
+}
+
+/* ---------- score ---------- */
+function addPoint(t) {
+  const c = S.score; S.undo.push(JSON.stringify(c));
+  c[t]++; c.serve = t; const o = other(t);
+  if ((c[t] >= 21 && c[t] - c[o] >= 2) || c[t] >= 30) { c['g' + t]++; c.game++; c.a = 0; c.b = 0; }
+  S.flash = t; sfx.score();
+}
+
+/* ---------- sheet ---------- */
+function renderSheet() {
+  const st = S.set, o = (k, vals) => `<div class="opts" role="group">${vals.map(([v, l]) => `<button data-a="set" data-k="${k}" data-v="${v}" aria-pressed="${st[k] === v}">${l}</button>`).join('')}</div>`;
+  sheet.className = 'sheet' + (S.sheet ? ' on' : '');
+  sheet.innerHTML = `<div class="in panel" role="dialog" aria-modal="true" aria-label="Settings"><h3>Settings<button class="x" data-a="sheet" aria-label="Close settings">${I.x}</button></h3>
+    <div class="row"><small>Voice</small>${o('voice', [['Line judge', 'Line judge'], ['Commentator', 'Commentator'], ['Off', 'Off']])}</div>
+    <div class="row"><small>Speed</small>${o('units', [['kmh', 'km/h'], ['mph', 'mph']])}</div>
+    <div class="row"><small>Shuttle</small>${o('shuttle', [['Feather', 'Feather'], ['Nylon', 'Nylon']])}</div>
+    <div class="row" style="margin:0"><button class="btn sec" style="width:100%" data-a="resetup">${I.scan}Redo court setup</button></div></div>`;
+}
+
+/* ---------- actions ---------- */
+const A = {
+  to: el => { S.scr = el.dataset.k; render(); },
+  go: el => { S.scr = el.dataset.k; S.sheet = false; render(); },
+  check: async () => { const my = tok, b = $('#ckb'); b.disabled = true; b.textContent = 'Checking';
+    $('#garc').style.strokeDashoffset = 0; countUp($('#fps'), 240, 1700);
+    for (const d of $$('#chk div')) { await wait(500); if (my !== tok) return; d.classList.add('on'); sfx.tick(); }
+    await wait(300); if (my !== tok) return; $('#tier').classList.add('on'); sfx.stamp(); S.checked = true;
+    b.disabled = false; b.dataset.a = 'to'; b.innerHTML = 'Next ' + I.next; },
+  lockc: () => { S.scr = 'live'; render(); },
+  start: () => startRally(),
+  stopR: () => { const my = ++tok; const shots = +$('#shots').textContent; hideShuttle(); $('#spd').style.opacity = 0;
+    tok = my; endRally(my, shots, 0); },
+  replay: () => runCall(),
+  chal: () => { S.chal = true; render(); },
+  skip: () => {},
+  award: () => { const c = S.call, w = winnerOf(c); addPoint(w); S.hist.unshift({ ...c, awarded: true }); S.rally++; S.scr = 'score'; render(); },
+  replayPt: () => { S.hist.unshift({ ...S.call }); S.rally++; S.scr = 'live'; render(); },
+  pt: el => { addPoint(el.dataset.t); render(); },
+  undo: () => { const u = S.undo.pop(); if (u) { S.score = JSON.parse(u); render(); } },
+  clip: el => { S.back = S.scr; S.call = { ...S.hist[+el.dataset.i], past: true }; S.chal = false; S.scr = 'call'; render(); },
+  sheet: () => { S.sheet = !S.sheet; renderSheet(); },
+  mute: () => { muted = !muted; const b = $('[data-a=mute]'); if (b) { b.innerHTML = muted ? I.mute : I.snd; b.setAttribute('aria-label', muted ? 'Sound off, turn on' : 'Sound on, turn off'); } },
+  set: el => { S.set[el.dataset.k] = el.dataset.v; renderSheet(); if (S.scr !== 'call' && S.scr !== 'live' && S.scr !== 'setup') { const keep = S.sheet; render(); S.sheet = keep; renderSheet(); } },
+  resetup: () => { S.sheet = false; S.scr = 'setup'; render(); }
+};
+scr.addEventListener('click', e => { const el = e.target.closest('[data-a]'); if (!el || el.disabled) return; const f = A[el.dataset.a]; if (f) f(el); });
+scr.addEventListener('pointerdown', () => { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} } }, { capture: true });
+
+/* corner drag */
+let drag = null;
+hud.addEventListener('pointerdown', e => { const h = e.target.closest('.hdl'); if (!h || !h.classList.contains('lock')) return;
+  const k = scr.getBoundingClientRect().width / scr.offsetWidth; drag = { i: +h.dataset.i, x: e.clientX, y: e.clientY, k, o: [...off[+h.dataset.i]] }; h.setPointerCapture(e.pointerId); e.preventDefault(); });
+hud.addEventListener('pointermove', e => { if (!drag) return; off[drag.i][0] = drag.o[0] + (e.clientX - drag.x) / drag.k; off[drag.i][1] = drag.o[1] + (e.clientY - drag.y) / drag.k; });
+hud.addEventListener('pointerup', () => { if (drag) { sfx.tick(); drag = null; } });
+hud.addEventListener('keydown', e => { const h = e.target.closest('.hdl'); if (!h) return; const d = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
+  if (d) { off[+h.dataset.i][0] += d[0]; off[+h.dataset.i][1] += d[1]; e.preventDefault(); } });
+
+/* ---------- frame + orientation ---------- */
+const wrap = $('#wrap');
+function fit() {
+  const L = ORI === 'land', W = L ? 844 : 390, H = L ? 390 : 844;
+  const avail = $('#stage').clientWidth - 20;
+  let k = Math.min(1, avail / W);
+  if (!L) k = Math.min(k, (innerHeight - $('.top').offsetHeight - 60) / H);
+  k = Math.max(.45, k);
+  phone.style.transform = `scale(${k})`; wrap.style.width = W * k + 20 + 'px'; wrap.style.height = H * k + 20 + 'px';
+}
+function setOri(o) {
+  ORI = o; try { localStorage.setItem('cc-orient', o); } catch (e) {}
+  $('#oP').setAttribute('aria-pressed', o === 'port'); $('#oL').setAttribute('aria-pressed', o === 'land');
+  phone.className = 'phone ' + o; fit();
+  if (S.scr === 'call') { phone.className = 'phone ' + o; render(); } else render();
+}
+$('#oP').onclick = () => setOri('port'); $('#oL').onclick = () => setOri('land');
+$('#restart').onclick = () => { S = fresh(); render(); };
+addEventListener('resize', fit);
+$('#oP').setAttribute('aria-pressed', ORI === 'port'); $('#oL').setAttribute('aria-pressed', ORI === 'land');
+phone.className = 'phone ' + ORI; fit(); render();
+})();
+</script>

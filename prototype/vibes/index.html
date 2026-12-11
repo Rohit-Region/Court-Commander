@@ -1,0 +1,77 @@
+<title>Court Commander Vibe Lab</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@700;800&family=Fredoka:wght@600;700&family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* One dark stage so each vibe's card can show its own colours at full strength. */
+:root { color-scheme: dark; --bg: #07080b; --fg: #f4f5f7; --muted: #a7adba; --line: #23262f; }
+* { box-sizing: border-box; }
+body { background: radial-gradient(1200px 600px at 20% -10%, #1a1f3a 0%, transparent 60%), radial-gradient(900px 500px at 100% 0%, #2a0f2c 0%, transparent 55%), var(--bg); color: var(--fg); font: 15px/1.5 Inter, system-ui, sans-serif; min-height: 100vh;
+  padding-block: 40px 56px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
+.eyebrow { font-size: 12px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+h1 { font-family: Anton, "Arial Narrow", sans-serif; font-weight: 400; font-size: clamp(40px, 7vw, 84px); line-height: .95; margin: 8px 0 12px; letter-spacing: .01em; text-wrap: balance; }
+h1 span { background: linear-gradient(90deg, #d7ff3c, #ff3d9a 55%, #5b8cff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.lede { margin: 0; color: var(--muted); max-width: 62ch; font-size: 17px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 18px; }
+.card { position: relative; border-radius: 26px; overflow: hidden; min-height: 420px; display: flex; flex-direction: column; justify-content: flex-end; padding: 22px; text-decoration: none; color: #fff; isolation: isolate; transition: transform .25s cubic-bezier(.2,1.4,.4,1), box-shadow .25s; box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 30px 60px -30px rgba(0,0,0,.8); }
+.card:hover, .card:focus-visible { transform: translateY(-6px) scale(1.01); outline: none; box-shadow: 0 0 0 2px rgba(255,255,255,.5), 0 40px 70px -30px rgba(0,0,0,.9); }
+.card .art { position: absolute; inset: 0; z-index: -1; }
+.card .art svg { width: 100%; height: 100%; display: block; }
+.card .shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 35%, rgba(0,0,0,.72) 100%); }
+.card h2 { margin: 0; font-size: 34px; line-height: 1; }
+.card p { margin: 8px 0 14px; font-size: 14.5px; color: rgba(255,255,255,.88); }
+.go { align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; background: rgba(255,255,255,.95); color: #0b0c10; font-weight: 600; font-size: 14px; }
+.pulse h2 { font-family: Anton, sans-serif; font-weight: 400; letter-spacing: .02em; font-size: 42px; }
+.prime h2 { font-family: "Barlow Condensed", sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .03em; font-size: 40px; }
+.buddy h2 { font-family: Fredoka, sans-serif; font-weight: 700; }
+.club h2 { font-family: Sora, sans-serif; font-weight: 700; letter-spacing: -.02em; }
+.buddy .shade { background: linear-gradient(180deg, transparent 40%, rgba(20,40,80,.78) 100%); }
+.club .shade { background: linear-gradient(180deg, transparent 40%, rgba(20,14,10,.75) 100%); }
+.note { color: var(--muted); font-size: 14px; max-width: 70ch; margin: 0; }
+@media (prefers-reduced-motion: reduce) { .card { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Court Commander · vibe lab</div>
+    <h1>Four personalities. <span>One honest line judge.</span></h1>
+    <p class="lede">Each is a working prototype with its own wow moment for the call. Tap through on your phone; portrait first, landscape for the tripod.</p>
+  </header>
+
+  <div class="grid">
+    <a class="card pulse" href="sport.html">
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 420" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="p1" cx="30%" cy="25%" r="70%"><stop offset="0" stop-color="#d7ff3c"/><stop offset=".45" stop-color="#1f8a3a"/><stop offset="1" stop-color="#050607"/></radialGradient><radialGradient id="p2" cx="85%" cy="80%" r="60%"><stop offset="0" stop-color="#ff3d9a" stop-opacity=".9"/><stop offset="1" stop-color="#ff3d9a" stop-opacity="0"/></radialGradient></defs><rect width="300" height="420" fill="url(#p1)"/><rect width="300" height="420" fill="url(#p2)"/><circle cx="150" cy="150" r="88" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="14" stroke-dasharray="420 553" stroke-linecap="round" transform="rotate(-90 150 150)"/><text x="150" y="168" text-anchor="middle" font-family="Anton, sans-serif" font-size="56" fill="#fff">287</text></svg></div>
+      <div class="shade"></div>
+      <h2>PULSE</h2>
+      <p>Premium sport energy. The screen floods with the verdict and the speed sweeps like a gauge.</p>
+      <span class="go">Open Pulse</span>
+    </a>
+
+    <a class="card prime" href="broadcast.html">
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 420" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="b1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#050b14"/><stop offset="1" stop-color="#0b2a3a"/></linearGradient></defs><rect width="300" height="420" fill="url(#b1)"/><path d="M90 150 L210 150 L280 330 L20 330 Z" fill="#0f4a3a" stroke="#e8fbff" stroke-width="2"/><line x1="150" y1="150" x2="150" y2="330" stroke="#e8fbff" stroke-width="1.5"/><line x1="55" y1="240" x2="245" y2="240" stroke="#e8fbff" stroke-width="3"/><path d="M200 300 Q150 60 70 210" fill="none" stroke="#3ee8ff" stroke-width="4" stroke-linecap="round"/><circle cx="70" cy="210" r="12" fill="none" stroke="#3ee8ff" stroke-width="3"/><rect x="80" y="70" width="140" height="30" fill="#e8fbff"/><text x="90" y="92"font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="20" fill="#05101a">CHALLENGE REVIEW</text></svg></div>
+      <div class="shade"></div>
+      <h2>Prime Time</h2>
+      <p>Live sports broadcast. The camera orbits into a 3D replay and the call lands as a TV banner.</p>
+      <span class="go">Open Prime Time</span>
+    </a>
+
+    <a class="card buddy" href="game.html">
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 420" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fd3ff"/><stop offset="1" stop-color="#3c8cff"/></linearGradient></defs><rect width="300" height="420" fill="url(#g1)"/><circle cx="60" cy="70" r="6" fill="#ffd84a"/><circle cx="240" cy="110" r="8" fill="#ff7a6b"/><circle cx="220" cy="50" r="5" fill="#fff"/><path d="M110 120 L190 120 L172 220 L128 220 Z" fill="#fff" stroke="#2b4b80" stroke-width="5" stroke-linejoin="round"/><path d="M128 150 L172 150 M124 180 L176 180" stroke="#cfe0f5" stroke-width="5"/><circle cx="150" cy="248" r="40" fill="#ffd84a" stroke="#2b4b80" stroke-width="5"/><circle cx="136" cy="244" r="6" fill="#2b4b80"/><circle cx="164" cy="244" r="6" fill="#2b4b80"/><circle cx="138" cy="242" r="2" fill="#fff"/><circle cx="166" cy="242" r="2" fill="#fff"/><path d="M138 262 Q150 274 162 262" fill="none" stroke="#2b4b80" stroke-width="4" stroke-linecap="round"/><circle cx="124" cy="258" r="6" fill="#ff9c8f"/><circle cx="176" cy="258" r="6" fill="#ff9c8f"/></svg></div>
+      <div class="shade"></div>
+      <h2>Birdie Buddy</h2>
+      <p>Playful and game-like. A shuttlecock buddy reacts to every call, with streaks, XP and badges.</p>
+      <span class="go">Open Birdie Buddy</span>
+    </a>
+
+    <a class="card club" href="social.html">
+      <div class="art" aria-hidden="true"><svg viewBox="0 0 300 420" preserveAspectRatio="xMidYMid slice"><rect width="300" height="420" fill="#f3efe9"/><rect x="40" y="40" width="220" height="300" rx="22" fill="#ff4f2a"/><text x="60" y="110" font-family="Sora, sans-serif" font-weight="700" font-size="22" fill="#fff">SMASH</text><text x="60" y="180" font-family="Sora, sans-serif" font-weight="700" font-size="64" fill="#fff">287</text><text x="60" y="206" font-family="Inter, sans-serif" font-size="14" fill="#fff">km/h · exact</text><path d="M60 290 Q120 230 180 260 T240 250" fill="none" stroke="#fff" stroke-width="3" stroke-opacity=".8"/><circle cx="76" cy="318" r="12" fill="#fff"/><circle cx="96" cy="318" r="12" fill="#ffe1d6"/></svg></div>
+      <div class="shade"></div>
+      <h2>Club</h2>
+      <p>Social sport. Clean data cards, achievements, and highlight cards made to share.</p>
+      <span class="go">Open Club</span>
+    </a>
+  </div>
+  <p class="note">All four use the same made-up match, so you compare the feeling, not the data. Tell me what you love in each; mixing is welcome.</p>
+</div>
